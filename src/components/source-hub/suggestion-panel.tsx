@@ -13,15 +13,19 @@ import { Lightbulb, CheckCircle, Copy, Check } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { tomorrow } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 interface SuggestionPanelProps {
   response: SuggestCodeImprovementsOutput | null;
   isLoading: boolean;
+  language: string;
 }
 
 export function SuggestionPanel({
   response,
   isLoading,
+  language,
 }: SuggestionPanelProps) {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
@@ -96,11 +100,11 @@ export function SuggestionPanel({
               <h3 className="mb-2 font-semibold text-foreground">
                 Improved Code
               </h3>
-              <div className="relative rounded-md border bg-background p-4">
+              <div className="relative rounded-md border bg-card">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute right-2 top-2 h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white"
+                  className="absolute right-2 top-2 z-10 h-7 w-7 text-white/70 hover:bg-white/10 hover:text-white"
                   onClick={handleCopy}
                   aria-label="Copy improved code"
                 >
@@ -110,9 +114,21 @@ export function SuggestionPanel({
                     <Copy className="size-4" />
                   )}
                 </Button>
-                <pre className="font-code text-sm text-white">
-                  <code>{response.improvedCode}</code>
-                </pre>
+                <SyntaxHighlighter
+                  language={language}
+                  style={tomorrow}
+                  customStyle={{
+                    margin: 0,
+                    padding: "1rem",
+                    background: "transparent",
+                    borderRadius: "var(--radius)",
+                  }}
+                  codeTagProps={{
+                    className: "font-code text-sm",
+                  }}
+                >
+                  {response.improvedCode}
+                </SyntaxHighlighter>
               </div>
             </div>
             <div>

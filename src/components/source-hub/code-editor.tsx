@@ -1,12 +1,25 @@
 "use client";
 
+import React from "react";
+import Editor from "react-simple-code-editor";
+import { highlight, languages } from "prismjs/components/prism-core";
+import "prismjs/components/prism-clike";
+import "prismjs/components/prism-javascript";
+import "prismjs/components/prism-python";
+import "prismjs/components/prism-typescript";
+import "prismjs/components/prism-java";
+import "prismjs/components/prism-csharp";
+import "prismjs/components/prism-go";
+import "prismjs/components/prism-rust";
+import "prismjs/components/prism-css";
+import "prismjs/components/prism-markup";
+
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -16,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sparkles, Save, Loader2, Code } from "lucide-react";
-import type React from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface CodeEditorProps {
   code: string;
@@ -28,7 +41,7 @@ interface CodeEditorProps {
   isPending: boolean;
 }
 
-const languages = [
+const supportedLanguages = [
   { value: "javascript", label: "JavaScript" },
   { value: "python", label: "Python" },
   { value: "typescript", label: "TypeScript" },
@@ -49,12 +62,20 @@ export function CodeEditor({
   onSave,
   isPending,
 }: CodeEditorProps) {
+  const handleHighlight = (code: string) => {
+    const prismLanguage = language === "html" ? "markup" : language;
+    if (languages[prismLanguage]) {
+      return highlight(code, languages[prismLanguage], prismLanguage);
+    }
+    return highlight(code, languages.clike, "clike");
+  };
+
   return (
     <Card className="flex h-full flex-col">
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
-            <Code className="size-5" />
-            <CardTitle className="text-lg font-semibold">Code Input</CardTitle>
+          <Code className="size-5" />
+          <CardTitle className="text-lg font-semibold">Code Input</CardTitle>
         </div>
         <div className="flex items-center gap-2">
           <Select value={language} onValueChange={setLanguage}>
@@ -62,7 +83,7 @@ export function CodeEditor({
               <SelectValue placeholder="Select language" />
             </SelectTrigger>
             <SelectContent>
-              {languages.map((lang) => (
+              {supportedLanguages.map((lang) => (
                 <SelectItem key={lang.value} value={lang.value}>
                   {lang.label}
                 </SelectItem>
@@ -88,13 +109,21 @@ export function CodeEditor({
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="flex-1">
-        <Textarea
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="Paste your code here..."
-          className="h-full min-h-[400px] resize-none font-code text-sm"
-        />
+      <CardContent className="flex-1 p-0">
+        <ScrollArea className="h-full min-h-[400px]">
+          <Editor
+            value={code}
+            onValueChange={setCode}
+            highlight={handleHighlight}
+            padding={16}
+            className="font-code text-sm caret-white"
+            style={{
+              fontFamily: '"Source Code Pro", "monospace"',
+              fontSize: 14,
+              outline: 0,
+            }}
+          />
+        </ScrollArea>
       </CardContent>
     </Card>
   );

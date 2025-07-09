@@ -191,7 +191,11 @@ export default function Home() {
                 />
               </div>
               <div className="flex flex-col xl:col-span-2">
-                <SuggestionPanel response={aiResponse} isLoading={isPending} />
+                <SuggestionPanel
+                  response={aiResponse}
+                  isLoading={isPending}
+                  language={language}
+                />
               </div>
             </div>
           </main>
