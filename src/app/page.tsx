@@ -22,6 +22,7 @@ import { SuggestionPanel } from "@/components/source-hub/suggestion-panel";
 import { AppHeader } from "@/components/source-hub/header";
 import { SnippetItem } from "@/components/source-hub/snippet-item";
 import { Bookmark } from "lucide-react";
+import { SaveSnippetDialog } from "@/components/source-hub/save-snippet-dialog";
 
 type Snippet = {
   id: string;
@@ -54,6 +55,7 @@ export default function Home() {
     useState<SuggestCodeImprovementsOutput | null>(null);
   const [savedSnippets, setSavedSnippets] = useState<Snippet[]>([]);
   const [activeSnippetId, setActiveSnippetId] = useState<string | null>(null);
+  const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
 
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
@@ -92,7 +94,7 @@ export default function Home() {
     });
   };
 
-  const handleSave = () => {
+  const handleSaveRequest = () => {
     if (!code.trim()) {
       toast({
         title: "Empty Snippet",
@@ -101,22 +103,22 @@ export default function Home() {
       });
       return;
     }
+    setIsSaveDialogOpen(true);
+  };
 
-    const snippetName = prompt("Enter a name for this snippet:");
-    if (snippetName) {
-      const newSnippet: Snippet = {
-        id: `snippet-${Date.now()}`,
-        name: snippetName,
-        code,
-        language,
-      };
-      setSavedSnippets((prev) => [...prev, newSnippet]);
-      setActiveSnippetId(newSnippet.id);
-      toast({
-        title: "Snippet Saved!",
-        description: `"${snippetName}" has been added to your library.`,
-      });
-    }
+  const handleSaveSnippet = (snippetName: string) => {
+    const newSnippet: Snippet = {
+      id: `snippet-${Date.now()}`,
+      name: snippetName,
+      code,
+      language,
+    };
+    setSavedSnippets((prev) => [...prev, newSnippet]);
+    setActiveSnippetId(newSnippet.id);
+    toast({
+      title: "Snippet Saved!",
+      description: `"${snippetName}" has been added to your library.`,
+    });
   };
 
   const loadSnippet = (snippet: Snippet) => {
@@ -184,7 +186,7 @@ export default function Home() {
                   language={language}
                   setLanguage={setLanguage}
                   onEnhance={handleEnhance}
-                  onSave={handleSave}
+                  onSave={handleSaveRequest}
                   isPending={isPending}
                 />
               </div>
@@ -194,6 +196,11 @@ export default function Home() {
             </div>
           </main>
         </div>
+        <SaveSnippetDialog
+          isOpen={isSaveDialogOpen}
+          onOpenChange={setIsSaveDialogOpen}
+          onSave={handleSaveSnippet}
+        />
       </SidebarInset>
     </SidebarProvider>
   );
