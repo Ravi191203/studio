@@ -13,8 +13,18 @@ import { Lightbulb, CheckCircle, Copy, Check } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { tomorrow } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { highlight, languages } from 'prismjs/components/prism-core';
+import 'prismjs/components/prism-clike';
+import 'prismjs/components/prism-javascript';
+import 'prismjs/components/prism-python';
+import 'prismjs/components/prism-typescript';
+import 'prismjs/components/prism-java';
+import 'prismjs/components/prism-csharp';
+import 'prismjs/components/prism-go';
+import 'prismjs/components/prism-rust';
+import 'prismjs/components/prism-css';
+import 'prismjs/components/prism-markup';
+
 
 interface SuggestionPanelProps {
   response: SuggestCodeImprovementsOutput | null;
@@ -84,6 +94,8 @@ export function SuggestionPanel({
       </Card>
     );
   }
+  
+  const prismLanguage = language === "html" ? "markup" : language;
 
   return (
     <Card className="flex h-full flex-col">
@@ -114,21 +126,12 @@ export function SuggestionPanel({
                     <Copy className="size-4" />
                   )}
                 </Button>
-                <SyntaxHighlighter
-                  language={language}
-                  style={tomorrow}
-                  customStyle={{
-                    margin: 0,
-                    padding: "1rem",
-                    background: "transparent",
-                    borderRadius: "var(--radius)",
-                  }}
-                  codeTagProps={{
-                    className: "font-code text-sm",
-                  }}
-                >
-                  {response.improvedCode}
-                </SyntaxHighlighter>
+                <pre className="!m-0 p-4 overflow-auto">
+                    <code
+                        className={`language-${prismLanguage}`}
+                        dangerouslySetInnerHTML={{ __html: highlight(response.improvedCode, languages[prismLanguage] || languages.clike, prismLanguage) }}
+                    />
+                </pre>
               </div>
             </div>
             <div>
